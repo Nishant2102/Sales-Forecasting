@@ -1,8 +1,19 @@
-# Daily sales forecasting
+# Sales forecasting
 
-Forecast aggregate sales from planned promotions, oil prices and calendar features. The Streamlit demo trains a random forest on the bundled CSV. The notebooks preserve the earlier neural network experiments.
+I wanted to see how well I could estimate daily sales from the date, the number of items on promotion and the price of oil. I tried a few neural networks in the [notebook](CNN_RNN_LSTM_MLP.ipynb). The [Streamlit app](SalesForecasting-app.py) uses a random forest that trains on the CSV in this repo.
 
-## Run locally
+## How well did it work?
+
+I kept the last 241 dates for evaluation and used the first 961 for training. For a baseline, I predicted the same value every day, the average sales over the training period.
+
+| Model | MAE | RMSE |
+| --- | ---: | ---: |
+| Training mean | 246,919 | 277,203 |
+| Random forest | 68,383 | 97,750 |
+
+Both errors are in sales units. The app then refits on all 1,202 dates. It assumes you already have estimates for oil prices and promotions. I'd be cautious about using it far beyond the 2013–2017 data.
+
+## Try it
 
 Use Python 3.11 or 3.12.
 
@@ -16,7 +27,7 @@ python -m unittest
 streamlit run SalesForecasting-app.py
 ```
 
-Start with [the included example](datasets/final_test_1.csv), or upload a UTF-8 CSV like this.
+Start with [the August 2017 sample](datasets/final_test_1.csv). Change the promotion count for one day and upload it again to see how the prediction changes.
 
 ```csv
 date,onpromotion,oil_prices
@@ -24,19 +35,6 @@ date,onpromotion,oil_prices
 2017-08-17,7505,47.07
 ```
 
-Supply unique dates after 2017-08-15. Separate year, month and day columns also work. The app validates rows, derives calendar features, predicts each row and exports a dated CSV. It assumes that future prices and promotions are known. Missing calendar days are not imputed.
+Use one row per date after 2017-08-15. The app also accepts separate year, month and day columns. It only predicts the dates you supply.
 
-## Evaluation
-
-The first 961 of 1,202 observations train the comparison models. The final 241 observations measure error in sales units. Lower values are better.
-
-| Model | MAE | RMSE |
-| --- | ---: | ---: |
-| Training mean | 246,919 | 277,203 |
-| Random forest | 68,383 | 97,750 |
-
-Results use scikit-learn 1.8, seed 42 and the included processed data. After evaluation, the app refits on the full history. The estimates describe this historical series only. Tree models extrapolate poorly to distant dates or new markets.
-
-## Experiments
-
-The [network experiments](CNN_RNN_LSTM_MLP.ipynb) and [preprocessing notebook](Final_Data_creation_train.ipynb) are separate from serving. See requirements-experiments.txt for additional packages. Earlier output CSVs and model snapshots are not used for live predictions.
+The [data preparation notebook](Final_Data_creation_train.ipynb) and model experiments use the extra packages in `requirements-experiments.txt`. The scores above were calculated with scikit-learn 1.8 and a random seed of 42.
