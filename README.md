@@ -1,130 +1,42 @@
-# Sales-Forecasting
+# Daily sales forecasting
 
-A deep learning approach to sales forecasting using CNN, RNN (LSTM/GRU), and MLP models, with a web app interface for inference.
+Forecast aggregate sales from planned promotions, oil prices and calendar features. The Streamlit demo trains a random forest on the bundled CSV. The notebooks preserve the earlier neural network experiments.
 
-## Table of Contents
+## Run locally
 
-1. [Project Overview](#project-overview)  
-2. [Features & Highlights](#features--highlights)  
-3. [Repository Structure](#repository-structure)  
-4. [Installation & Requirements](#installation--requirements)  
-5. [Modeling Details](#modeling-details)  
-6. [Dataset / Preprocessing](#dataset--preprocessing)  
-7. [Evaluation & Results](#evaluation--results)  
-8. [Deployment & Web App](#deployment--web-app)  
-9. [Future Work / Roadmap](#future-work--roadmap)  
+Use Python 3.11 or 3.12.
 
----
-
-## Project Overview
-
-This project aims to build robust models to forecast future sales, leveraging historical sales data along with additional features such as oil prices, product family, and more. The goal is to capture temporal patterns and complex interactions using neural network architectures like CNN, RNN (LSTM / GRU), and MLP.
-
-A web app is also provided to allow users to interactively make predictions using trained models.
-
----
-
-## Features & Highlights
-
-- Multiple neural network architectures (CNN, RNN, MLP) for comparative analysis  
-- Use of external features (e.g. oil price, product family) to improve forecasting accuracy  
-- Model persistence (saving / loading trained models)  
-- Web interface to input features and get predictions  
-- Modular and extensible code structure  
-
----
-
-## Repository Structure
-Sales-Forecasting/
-│
-
-├── datasets/                        ← raw / processed data
-
-├── model-building/                  ← saved models, scripts
-
-│   ├── CNN-model-pkl
-
-│   ├── FNN-model-pkl
-
-│   ├── MLP-model-pkl
-
-│   └── …
-
-├── CNN_RNN_LSTM_MLP.ipynb           ← main experiments notebook
-
-├── Final_Data_creation_train.ipynb  ← data preprocessing & training
-
-
-├── SalesForecasting-app.py          ← web app for inference
-
-├── README.md                        ← project documentation
-
-└── requirements.txt                 ← dependencies
-
-
----
-
-## Installation & Requirements
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/Nishant2102/Sales-Forecasting.git](https://github.com/Nishant2102/Sales-Forecasting.git)
-   cd Sales-Forecasting
-Install dependencies:
-```bah
+```bash
+git clone https://github.com/Nishant2102/Sales-Forecasting.git
+cd Sales-Forecasting
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-Place datasets into the datasets/ folder.
+python -m unittest
+streamlit run SalesForecasting-app.py
 ```
-Usage
-Training / Model Experiments (Notebook)
-Run the notebook:
-```bash
-jupyter notebook CNN_RNN_LSTM_MLP.ipynb
+
+Start with [the included example](datasets/final_test_1.csv), or upload a UTF-8 CSV like this.
+
+```csv
+date,onpromotion,oil_prices
+2017-08-16,30539,46.8
+2017-08-17,7505,47.07
 ```
-## Workflow:
--Load & preprocess data
-- Train CNN, RNN, MLP models
-- Evaluate performance
-- Save best model
 
-### Web App (Inference / Prediction)
-Start the app:
-```bash
-python SalesForecasting-app.py
-```
-Access it in browser and upload your data to get forecasts.
+Supply unique dates after 2017-08-15. Separate year, month and day columns also work. The app validates rows, derives calendar features, predicts each row and exports a dated CSV. It assumes that future prices and promotions are known. Missing calendar days are not imputed.
 
-### Modeling Details
-- CNN: captures local temporal patterns
-- RNN (LSTM/SimpleRNN): models sequential dependencies
-- MLP: a robust baseline model
-- Features: date, onpromotion, oil prices
-- Persistence: models saved/loaded via pickle or native APIs
+## Evaluation
 
-### Dataset / Preprocessing
-The data used is separated into a training set and a testing set.
+The first 961 of 1,202 observations train the comparison models. The final 241 observations measure error in sales units. Lower values are better.
 
-### Steps:
+| Model | MAE | RMSE |
+| --- | ---: | ---: |
+| Training mean | 246,919 | 277,203 |
+| Random forest | 68,383 | 97,750 |
 
-- Handle missing values
-- Feature engineering (time-based features)
-- Scaling/normalization using MinMaxScaler
-- Time-based train/test split
+Results use scikit-learn 1.8, seed 42 and the included processed data. After evaluation, the app refits on the full history. The estimates describe this historical series only. Tree models extrapolate poorly to distant dates or new markets.
 
-### Evaluation & Results
-Metrics: Mean Squared Error (MSE), which measures the average squared difference between predictions and actual values.
+## Experiments
 
-The Simple RNN model demonstrated the best performance with the lowest MSE on the training data.
-
-### Deployment & Web App
-The SalesForecasting-app.py serves predictions with Streamlit.
-
-It loads saved model outputs, accepts a CSV input, and displays the forecasts and related visualizations.
-
-## Future Work / Roadmap
-- Hyperparameter tuning & ensembles
-- Add more external features (promotions, holidays)
-- Forecast uncertainty intervals
-- Enhanced web UI with dashboards
-
-  
-
+The [network experiments](CNN_RNN_LSTM_MLP.ipynb) and [preprocessing notebook](Final_Data_creation_train.ipynb) are separate from serving. See requirements-experiments.txt for additional packages. Earlier output CSVs and model snapshots are not used for live predictions.
